@@ -1,0 +1,9 @@
+[updates]
+check = false
+count_usage = false
+release_notes = false
+
+# Only the stand-ins the scene makes, whatever is installed on the machine taking the shot.
+[extensions.agent-launcher]
+agents = ["claude", "codex", "opencode", "gemini", "aider", "goose"]
+custom = ["Local model=ollama run qwen3"]

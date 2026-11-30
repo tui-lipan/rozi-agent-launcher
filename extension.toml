@@ -1,0 +1,42 @@
+[extension]
+id = "agent-launcher"
+title = "Agent launcher"
+description = "Right-click a pane to open a coding agent beside it, from a menu of the agents installed on the session's host"
+version = "0.1.0"
+api = 1
+min_rozi = "0.2.2"
+platforms = ["linux", "macos"]
+homepage = "https://github.com/tui-lipan/rozi-agent-launcher"
+screenshots = ["docs/screenshot.webp"]
+
+# Defaults. Override them in [extensions.agent-launcher] in config.toml.
+[settings]
+# Which agents to list, in this order, such as ["claude", "codex"]. Empty lists every installed one.
+agents = []
+# Arguments for an agent, such as ["claude=--model opus"].
+args = []
+# Extra entries, always listed, as "Label=command line".
+custom = []
+# How the pane opens: "tiled" beside the clicked pane, or "floating".
+place = { default = "tiled", label = "Open as", choices = ["tiled", "floating"] }
+
+[[context_menus]]
+name = "agents"
+label = "Open agent pane"
+on = ["pane", "empty-workspace"]
+stream = true
+command = "open"
+
+# Opens the chosen agent beside the clicked pane, on the session's host. Only the menu runs it.
+[[commands]]
+id = "open"
+label = "Open agent pane"
+exec = ["python3", "{extension_dir}/bin/launcher.py", "open"]
+placement = "active-session"
+hidden = true
+
+# Each host lists its own agents; rozi shows the ones for the session on screen.
+[[services]]
+name = "watch"
+exec = ["python3", "{extension_dir}/bin/launcher.py", "watch"]
+placement = "each-host"
