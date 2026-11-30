@@ -33,9 +33,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: .ci/rozi
+      # A copy without the rozi checkout, since rozi snapshots a placed extension's whole directory.
       # Rozi's master carries the last release's version until the next one, so `min_rozi` can name a
-      # release that is not out yet. Only the rest of the manifest is checked.
+      # release that is not out yet, and only the rest of the manifest is checked.
       - name: Validate extension manifest
         run: |
-          sed -i '/^min_rozi = /d' extension.toml
-          cargo run --manifest-path .ci/rozi/Cargo.toml --bin rozi -- extensions check "$GITHUB_WORKSPACE"
+          copy="$RUNNER_TEMP/extension"
+          mkdir "$copy"
+          git archive HEAD | tar -x -C "$copy"
+          sed -i '/^min_rozi = /d' "$copy/extension.toml"
+          cargo run --manifest-path .ci/rozi/Cargo.toml --bin rozi -- extensions check "$copy"
