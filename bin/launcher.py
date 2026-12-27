@@ -78,7 +78,7 @@ def settings_from_rozi() -> dict[str, object]:
     try:
         answer = subprocess.run([rozi(), "extensions", "list", "--json"], capture_output=True,
                                 text=True, check=True)
-        listed = json.loads(answer.stdout)
+        listed = json.loads(answer.stdout)["extensions"]
         value = next(item["settings"] for item in listed if item["id"] == "agent-launcher")
     except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError, StopIteration):
         return {}

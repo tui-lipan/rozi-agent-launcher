@@ -85,6 +85,17 @@ class LauncherTest(unittest.TestCase):
                                     "--cwd", "/src", "--argv", "/opt/claude", "--model", "x"])
         self.assertEqual(calls[1][3:], ["pane", "set", "--target", "4", "--floating", "true"])
 
+    def test_settings_come_from_rozi_when_it_did_not_start_this(self) -> None:
+        listed = {"schema_version": 1, "extensions": [
+            {"id": "finder", "settings": {}}, {"id": "agent-launcher", "settings": {"agents": ["codex"]}},
+        ]}
+        reply = launcher.subprocess.CompletedProcess([], 0, json.dumps(listed), "")
+        with (
+            mock.patch.dict(launcher.os.environ, {"ROZI_BIN": "rozi"}, clear=True),
+            mock.patch.object(launcher.subprocess, "run", return_value=reply),
+        ):
+            self.assertEqual(launcher.settings_from_rozi(), {"agents": ["codex"]})
+
     def test_another_program_hears_why_nothing_opened(self) -> None:
         asked = ("launch", "--session", "work", "--agent")
         code, out, err, calls = self.run_main(*asked, "/bin/sh")
