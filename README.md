@@ -59,7 +59,8 @@ hidden_menus = ["agent-launcher.agents"]
 ## Use it from another program
 
 A program on the host, or one that reaches it over SSH, can list the agents and open one. Neither
-command needs an attached rozi window, and both follow the settings above.
+command needs an attached rozi window. Both follow the settings above, which takes Python 3.11; with 3.10
+they use the defaults and say so on stderr.
 
 ```bash
 cd ~/.local/share/rozi/extensions/agent-launcher   # `path` in `rozi extensions list --json`

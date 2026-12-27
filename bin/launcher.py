@@ -71,16 +71,38 @@ def settings() -> dict[str, object]:
     return value if isinstance(value, dict) else {}
 
 
-def settings_from_rozi() -> dict[str, object]:
-    """The settings for a caller that Rozi did not start, so nothing handed them over."""
+def config_file() -> Path:
+    """Where Rozi reads its settings, as its configuration page documents it."""
+    if explicit := os.environ.get("ROZI_CONFIG"):
+        return Path(explicit).expanduser()
+    base = os.environ.get("XDG_CONFIG_HOME", "")
+    return (Path(base) if os.path.isabs(base) else Path.home() / ".config") / "rozi/config.toml"
+
+
+def settings_of_user() -> dict[str, object]:
+    """The settings for a caller that Rozi did not start, so nothing handed them over.
+
+    `rozi extensions list` shows only the defaults.
+    """
     if "ROZI_EXTENSION_CONFIG" in os.environ:
         return settings()
+    path = config_file()
     try:
-        answer = subprocess.run([rozi(), "extensions", "list", "--json"], capture_output=True,
-                                text=True, check=True)
-        listed = json.loads(answer.stdout)["extensions"]
-        value = next(item["settings"] for item in listed if item["id"] == "agent-launcher")
-    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError, StopIteration):
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return {}
+    except (OSError, UnicodeDecodeError) as error:
+        print(f"Using the default settings, {path} cannot be read: {error}", file=sys.stderr)
+        return {}
+    try:
+        import tomllib
+
+        value = tomllib.loads(text).get("extensions", {}).get("agent-launcher", {})
+    except ImportError:
+        print("Using the default settings, reading yours needs Python 3.11", file=sys.stderr)
+        return {}
+    except (ValueError, AttributeError) as error:
+        print(f"Using the default settings, {path} is not valid: {error}", file=sys.stderr)
         return {}
     return value if isinstance(value, dict) else {}
 
@@ -190,7 +212,7 @@ def open_agent() -> int:
 
 def agents() -> int:
     """Print `{"agents": [{"id", "label"}]}`, in the menu's order."""
-    print(json.dumps({"agents": rows(settings_from_rozi())}))
+    print(json.dumps({"agents": rows(settings_of_user())}))
     return 0
 
 
@@ -202,7 +224,7 @@ def launch(argv: list[str]) -> int:
     parser.add_argument("--target", type=int, help="the pane to open it beside")
     parser.add_argument("--cwd", help="where to start it, home by default")
     options = parser.parse_args(argv)
-    config = settings_from_rozi()
+    config = settings_of_user()
     try:
         program = program_of(options.agent, config)
     except ValueError as error:

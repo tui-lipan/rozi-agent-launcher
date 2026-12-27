@@ -11,6 +11,7 @@ import contextlib
 import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -85,16 +86,21 @@ class LauncherTest(unittest.TestCase):
                                     "--cwd", "/src", "--argv", "/opt/claude", "--model", "x"])
         self.assertEqual(calls[1][3:], ["pane", "set", "--target", "4", "--floating", "true"])
 
-    def test_settings_come_from_rozi_when_it_did_not_start_this(self) -> None:
-        listed = {"schema_version": 1, "extensions": [
-            {"id": "finder", "settings": {}}, {"id": "agent-launcher", "settings": {"agents": ["codex"]}},
-        ]}
-        reply = launcher.subprocess.CompletedProcess([], 0, json.dumps(listed), "")
-        with (
-            mock.patch.dict(launcher.os.environ, {"ROZI_BIN": "rozi"}, clear=True),
-            mock.patch.object(launcher.subprocess, "run", return_value=reply),
-        ):
-            self.assertEqual(launcher.settings_from_rozi(), {"agents": ["codex"]})
+    @unittest.skipIf(sys.version_info < (3, 11), "needs tomllib")
+    def test_settings_come_from_the_config_when_rozi_did_not_start_this(self) -> None:
+        with tempfile.TemporaryDirectory() as home:
+            path = Path(home, "rozi/config.toml")
+            path.parent.mkdir()
+            with (
+                mock.patch.dict(launcher.os.environ, {"XDG_CONFIG_HOME": home}, clear=True),
+                contextlib.redirect_stderr(io.StringIO()) as err,
+            ):
+                self.assertEqual((launcher.settings_of_user(), err.getvalue()), ({}, ""))
+                path.write_text('[extensions.agent-launcher]\nagents = ["codex"]\n')
+                self.assertEqual(launcher.settings_of_user(), {"agents": ["codex"]})
+                path.write_text("[extensions")
+                self.assertEqual(launcher.settings_of_user(), {})
+                self.assertIn("not valid", err.getvalue())
 
     def test_another_program_hears_why_nothing_opened(self) -> None:
         asked = ("launch", "--session", "work", "--agent")
