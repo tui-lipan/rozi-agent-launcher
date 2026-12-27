@@ -2,7 +2,7 @@
 id = "agent-launcher"
 title = "Agent launcher"
 description = "Right-click a pane to open a coding agent beside it, from a menu of the agents installed on the session's host"
-version = "0.1.0"
+version = "0.2.0"
 api = 1
 min_rozi = "0.2.2"
 platforms = ["linux", "macos"]
