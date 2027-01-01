@@ -3,8 +3,9 @@
 ## Mission
 
 A right-click submenu in rozi that opens a coding agent beside the clicked pane. The repository is a
-rozi extension: a manifest and one Python program with two roles. `watch` runs on every host and
-publishes that host's installed agents; `open` runs on the active session's host when one is chosen.
+rozi extension: a manifest and one Python program. rozi starts two of its roles: `watch` runs on every
+host and publishes that host's installed agents, and `open` runs on the active session's host when one
+is chosen. `agents` and `launch` answer other programs, such as rozi's phone app over SSH.
 
 ## Commands
 
@@ -18,6 +19,7 @@ publishes that host's installed agents; `open` runs on the active session's host
   extension environment.
 - `ROZI_MENU_ENTRY` is untrusted: it names an agent or a `custom` setting and is looked up again on
   the host. It never becomes part of a command line.
+- Other programs depend on the arguments, JSON and exit status of `agents` and `launch`. Only add to them.
 - Keep the program standard-library Python 3.10 with no third-party dependencies.
 - Keep the agent list in `README.md`, the settings, and `min_rozi` in sync with the code.
 - Bump `version` in `extension.toml` with every change users install: patch for a fix, minor for a

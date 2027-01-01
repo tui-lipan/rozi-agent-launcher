@@ -56,6 +56,23 @@ To hide the submenu without disabling the extension:
 hidden_menus = ["agent-launcher.agents"]
 ```
 
+## Use it from another program
+
+A program on the host, or one that reaches it over SSH, can list the agents and open one. Neither
+command needs an attached rozi window. Both follow the settings above, which takes Python 3.11; with 3.10
+they use the defaults and say so on stderr.
+
+```bash
+cd ~/.local/share/rozi/extensions/agent-launcher   # `path` in `rozi extensions list --json`
+python3 bin/launcher.py agents
+# {"agents": [{"id": "claude", "label": "Claude Code"}]}
+python3 bin/launcher.py launch --session work --agent claude --target 3 --cwd ~/src/api
+# the reply of `rozi split`, with the new pane's id
+```
+
+`--target` is the pane to open it beside. The agent starts in `--cwd`, or in your home directory, and
+does not take the focus. On failure the reason goes to stderr and the exit status is not 0.
+
 ## Limits
 
 - An agent is found on the host's `PATH` and in common install directories such as `~/.local/bin`.
